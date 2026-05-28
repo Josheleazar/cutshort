@@ -480,28 +480,28 @@
       "id": "shortcutProPrecedents",
       "action": "proPrecedents",
       "key": {
-        "default": "Ctrl+Shift+["
+        "default": "Ctrl+Shift+BracketLeft"
       }
     },
     {
       "id": "shortcutProDependents",
       "action": "proDependents",
       "key": {
-        "default": "Ctrl+Shift+]"
+        "default": "Ctrl+Shift+BracketRight"
       }
     },
     {
       "id": "shortcutShowAllPrecedents",
       "action": "showAllPrecedents",
       "key": {
-        "default": "Ctrl+Alt+Shift+["
+        "default": "Ctrl+Alt+Shift+BracketLeft"
       }
     },
     {
       "id": "shortcutShowAllDependents",
       "action": "showAllDependents",
       "key": {
-        "default": "Ctrl+Alt+Shift+]"
+        "default": "Ctrl+Alt+Shift+BracketRight"
       }
     },
     {
@@ -522,7 +522,7 @@
       "id": "shortcutZoomIn",
       "action": "zoomIn",
       "key": {
-        "default": "Ctrl+Alt+Shift+="
+        "default": "Ctrl+Alt+Shift+Equal"
       }
     },
     {
@@ -578,7 +578,7 @@
       "id": "shortcutExpandAllRows",
       "action": "expandAllRows",
       "key": {
-        "default": "Ctrl+Shift+Plus"
+        "default": "Ctrl+Shift++"
       }
     },
     {
