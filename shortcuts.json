@@ -1,161 +1,837 @@
 {
   "actions": [
-    { "id": "fastFillRight",      "type": "executeFunction", "functionName": "fastFillRight" },
-    { "id": "fastFillDown",       "type": "executeFunction", "functionName": "fastFillDown" },
-    { "id": "errorWrap",          "type": "executeFunction", "functionName": "errorWrap" },
-    { "id": "simplifyFormula",    "type": "executeFunction", "functionName": "simplifyFormula" },
-
-    { "id": "pasteInsert",        "type": "executeFunction", "functionName": "pasteInsert" },
-    { "id": "pasteDuplicate",     "type": "executeFunction", "functionName": "pasteDuplicate" },
-    { "id": "pasteTranspose",     "type": "executeFunction", "functionName": "pasteTranspose" },
-
-    { "id": "proPrecedents",       "type": "executeFunction", "functionName": "proPrecedents" },
-    { "id": "proDependents",       "type": "executeFunction", "functionName": "proDependents" },
-    { "id": "showAllPrecedents",   "type": "executeFunction", "functionName": "showAllPrecedents" },
-    { "id": "showAllDependents",   "type": "executeFunction", "functionName": "showAllDependents" },
-    { "id": "clearArrows",         "type": "executeFunction", "functionName": "clearArrows" },
-    { "id": "unformulas",          "type": "executeFunction", "functionName": "unformulas" },
-
-    { "id": "zoomIn",             "type": "executeFunction", "functionName": "zoomIn" },
-    { "id": "zoomOut",            "type": "executeFunction", "functionName": "zoomOut" },
-    { "id": "toggleGridlines",    "type": "executeFunction", "functionName": "toggleGridlines" },
-    { "id": "hidePageBreaks",     "type": "executeFunction", "functionName": "hidePageBreaks" },
-
-    { "id": "rowHeightCycle",     "type": "executeFunction", "functionName": "rowHeightCycle" },
-    { "id": "columnWidthCycle",   "type": "executeFunction", "functionName": "columnWidthCycle" },
-    { "id": "groupRow",           "type": "executeFunction", "functionName": "groupRow" },
-    { "id": "groupColumn",        "type": "executeFunction", "functionName": "groupColumn" },
-    { "id": "ungroupRow",         "type": "executeFunction", "functionName": "ungroupRow" },
-    { "id": "ungroupColumn",      "type": "executeFunction", "functionName": "ungroupColumn" },
-    { "id": "expandAllRows",      "type": "executeFunction", "functionName": "expandAllRows" },
-    { "id": "collapseAllRows",    "type": "executeFunction", "functionName": "collapseAllRows" },
-    { "id": "expandAllColumns",   "type": "executeFunction", "functionName": "expandAllColumns" },
-    { "id": "collapseAllColumns", "type": "executeFunction", "functionName": "collapseAllColumns" },
-
-    { "id": "exportMatchWidth",   "type": "executeFunction", "functionName": "exportMatchWidth" },
-    { "id": "exportMatchHeight",  "type": "executeFunction", "functionName": "exportMatchHeight" },
-    { "id": "exportMatchNone",    "type": "executeFunction", "functionName": "exportMatchNone" },
-    { "id": "exportMatchBoth",    "type": "executeFunction", "functionName": "exportMatchBoth" },
-
-    { "id": "quickSave",          "type": "executeFunction", "functionName": "quickSave" },
-    { "id": "quickSaveAll",       "type": "executeFunction", "functionName": "quickSaveAll" },
-    { "id": "quickSaveAs",        "type": "executeFunction", "functionName": "quickSaveAs" },
-    { "id": "quickSaveUp",        "type": "executeFunction", "functionName": "quickSaveUp" },
-    { "id": "deleteCommentsNotes","type": "executeFunction", "functionName": "deleteCommentsNotes" },
-
-    { "id": "generalNumberCycle", "type": "executeFunction", "functionName": "generalNumberCycle" },
-    { "id": "dateCycle",          "type": "executeFunction", "functionName": "dateCycle" },
-    { "id": "localCurrencyCycle", "type": "executeFunction", "functionName": "localCurrencyCycle" },
-    { "id": "foreignCurrencyCycle", "type": "executeFunction", "functionName": "foreignCurrencyCycle" },
-    { "id": "percentCycle",       "type": "executeFunction", "functionName": "percentCycle" },
-    { "id": "multipleCycle",      "type": "executeFunction", "functionName": "multipleCycle" },
-    { "id": "binaryCycle",        "type": "executeFunction", "functionName": "binaryCycle" },
-    { "id": "increaseDecimals",   "type": "executeFunction", "functionName": "increaseDecimals" },
-    { "id": "decreaseDecimals",   "type": "executeFunction", "functionName": "decreaseDecimals" },
-
-    { "id": "blueBlackToggle",    "type": "executeFunction", "functionName": "blueBlackToggle" },
-    { "id": "fontColorCycle",     "type": "executeFunction", "functionName": "fontColorCycle" },
-    { "id": "fillColorCycle",     "type": "executeFunction", "functionName": "fillColorCycle" },
-    { "id": "borderColorCycle",   "type": "executeFunction", "functionName": "borderColorCycle" },
-    { "id": "autoColorSelection", "type": "executeFunction", "functionName": "autoColorSelection" },
-    { "id": "autoColorSheet",     "type": "executeFunction", "functionName": "autoColorSheet" },
-    { "id": "autoColorWorkbook",  "type": "executeFunction", "functionName": "autoColorWorkbook" },
-
-    { "id": "centerCycle",        "type": "executeFunction", "functionName": "centerCycle" },
-    { "id": "horizontalCycle",    "type": "executeFunction", "functionName": "horizontalCycle" },
-    { "id": "leftIndentCycle",    "type": "executeFunction", "functionName": "leftIndentCycle" },
-
-    { "id": "bottomBorderCycle",  "type": "executeFunction", "functionName": "bottomBorderCycle" },
-    { "id": "leftBorderCycle",    "type": "executeFunction", "functionName": "leftBorderCycle" },
-    { "id": "rightBorderCycle",   "type": "executeFunction", "functionName": "rightBorderCycle" },
-    { "id": "outsideBorderCycle", "type": "executeFunction", "functionName": "outsideBorderCycle" },
-    { "id": "noBorderCycle",      "type": "executeFunction", "functionName": "noBorderCycle" },
-
-    { "id": "fontSizeCycle",      "type": "executeFunction", "functionName": "fontSizeCycle" },
-    { "id": "increaseFont",       "type": "executeFunction", "functionName": "increaseFont" },
-    { "id": "decreaseFont",       "type": "executeFunction", "functionName": "decreaseFont" },
-
-    { "id": "capturePaintbrush",  "type": "executeFunction", "functionName": "capturePaintbrush" },
-    { "id": "applyPaintbrush",    "type": "executeFunction", "functionName": "applyPaintbrush" },
-
-    { "id": "underlineCycle",     "type": "executeFunction", "functionName": "underlineCycle" },
-    { "id": "lastCycle",          "type": "executeFunction", "functionName": "lastCycle" },
-    { "id": "leaderDots",         "type": "executeFunction", "functionName": "leaderDots" },
-    { "id": "footnoteCycle",      "type": "executeFunction", "functionName": "footnoteCycle" },
-    { "id": "footnoteToggle",     "type": "executeFunction", "functionName": "footnoteToggle" },
-    { "id": "wrapText",           "type": "executeFunction", "functionName": "wrapText" },
-    { "id": "customCycles",       "type": "executeFunction", "functionName": "customCycles" }
+    {
+      "id": "fastFillRight",
+      "type": "executeFunction",
+      "functionName": "fastFillRight",
+      "name": "Fast Fill Right"
+    },
+    {
+      "id": "fastFillDown",
+      "type": "executeFunction",
+      "functionName": "fastFillDown",
+      "name": "Fast Fill Down"
+    },
+    {
+      "id": "errorWrap",
+      "type": "executeFunction",
+      "functionName": "errorWrap",
+      "name": "Error Wrap"
+    },
+    {
+      "id": "simplifyFormula",
+      "type": "executeFunction",
+      "functionName": "simplifyFormula",
+      "name": "Simplify Formula"
+    },
+    {
+      "id": "pasteInsert",
+      "type": "executeFunction",
+      "functionName": "pasteInsert",
+      "name": "Paste Insert"
+    },
+    {
+      "id": "pasteDuplicate",
+      "type": "executeFunction",
+      "functionName": "pasteDuplicate",
+      "name": "Paste Duplicate"
+    },
+    {
+      "id": "pasteTranspose",
+      "type": "executeFunction",
+      "functionName": "pasteTranspose",
+      "name": "Paste Transpose"
+    },
+    {
+      "id": "proPrecedents",
+      "type": "executeFunction",
+      "functionName": "proPrecedents",
+      "name": "Pro Precedents"
+    },
+    {
+      "id": "proDependents",
+      "type": "executeFunction",
+      "functionName": "proDependents",
+      "name": "Pro Dependents"
+    },
+    {
+      "id": "showAllPrecedents",
+      "type": "executeFunction",
+      "functionName": "showAllPrecedents",
+      "name": "Show All Precedents"
+    },
+    {
+      "id": "showAllDependents",
+      "type": "executeFunction",
+      "functionName": "showAllDependents",
+      "name": "Show All Dependents"
+    },
+    {
+      "id": "clearArrows",
+      "type": "executeFunction",
+      "functionName": "clearArrows",
+      "name": "Clear Arrows"
+    },
+    {
+      "id": "unformulas",
+      "type": "executeFunction",
+      "functionName": "unformulas",
+      "name": "Unformulas"
+    },
+    {
+      "id": "zoomIn",
+      "type": "executeFunction",
+      "functionName": "zoomIn",
+      "name": "Zoom In"
+    },
+    {
+      "id": "zoomOut",
+      "type": "executeFunction",
+      "functionName": "zoomOut",
+      "name": "Zoom Out"
+    },
+    {
+      "id": "toggleGridlines",
+      "type": "executeFunction",
+      "functionName": "toggleGridlines",
+      "name": "Toggle Gridlines"
+    },
+    {
+      "id": "hidePageBreaks",
+      "type": "executeFunction",
+      "functionName": "hidePageBreaks",
+      "name": "Hide Page Breaks"
+    },
+    {
+      "id": "rowHeightCycle",
+      "type": "executeFunction",
+      "functionName": "rowHeightCycle",
+      "name": "Row Height Cycle"
+    },
+    {
+      "id": "columnWidthCycle",
+      "type": "executeFunction",
+      "functionName": "columnWidthCycle",
+      "name": "Column Width Cycle"
+    },
+    {
+      "id": "groupRow",
+      "type": "executeFunction",
+      "functionName": "groupRow",
+      "name": "Group Row"
+    },
+    {
+      "id": "groupColumn",
+      "type": "executeFunction",
+      "functionName": "groupColumn",
+      "name": "Group Column"
+    },
+    {
+      "id": "ungroupRow",
+      "type": "executeFunction",
+      "functionName": "ungroupRow",
+      "name": "Ungroup Row"
+    },
+    {
+      "id": "ungroupColumn",
+      "type": "executeFunction",
+      "functionName": "ungroupColumn",
+      "name": "Ungroup Column"
+    },
+    {
+      "id": "expandAllRows",
+      "type": "executeFunction",
+      "functionName": "expandAllRows",
+      "name": "Expand All Rows"
+    },
+    {
+      "id": "collapseAllRows",
+      "type": "executeFunction",
+      "functionName": "collapseAllRows",
+      "name": "Collapse All Rows"
+    },
+    {
+      "id": "expandAllColumns",
+      "type": "executeFunction",
+      "functionName": "expandAllColumns",
+      "name": "Expand All Columns"
+    },
+    {
+      "id": "collapseAllColumns",
+      "type": "executeFunction",
+      "functionName": "collapseAllColumns",
+      "name": "Collapse All Columns"
+    },
+    {
+      "id": "exportMatchWidth",
+      "type": "executeFunction",
+      "functionName": "exportMatchWidth",
+      "name": "Export Match Width"
+    },
+    {
+      "id": "exportMatchHeight",
+      "type": "executeFunction",
+      "functionName": "exportMatchHeight",
+      "name": "Export Match Height"
+    },
+    {
+      "id": "exportMatchNone",
+      "type": "executeFunction",
+      "functionName": "exportMatchNone",
+      "name": "Export Match None"
+    },
+    {
+      "id": "exportMatchBoth",
+      "type": "executeFunction",
+      "functionName": "exportMatchBoth",
+      "name": "Export Match Both"
+    },
+    {
+      "id": "quickSave",
+      "type": "executeFunction",
+      "functionName": "quickSave",
+      "name": "Quick Save"
+    },
+    {
+      "id": "quickSaveAll",
+      "type": "executeFunction",
+      "functionName": "quickSaveAll",
+      "name": "Quick Save All"
+    },
+    {
+      "id": "quickSaveAs",
+      "type": "executeFunction",
+      "functionName": "quickSaveAs",
+      "name": "Quick Save As"
+    },
+    {
+      "id": "quickSaveUp",
+      "type": "executeFunction",
+      "functionName": "quickSaveUp",
+      "name": "Quick Save Up"
+    },
+    {
+      "id": "deleteCommentsNotes",
+      "type": "executeFunction",
+      "functionName": "deleteCommentsNotes",
+      "name": "Delete Comments Notes"
+    },
+    {
+      "id": "generalNumberCycle",
+      "type": "executeFunction",
+      "functionName": "generalNumberCycle",
+      "name": "General Number Cycle"
+    },
+    {
+      "id": "dateCycle",
+      "type": "executeFunction",
+      "functionName": "dateCycle",
+      "name": "Date Cycle"
+    },
+    {
+      "id": "localCurrencyCycle",
+      "type": "executeFunction",
+      "functionName": "localCurrencyCycle",
+      "name": "Local Currency Cycle"
+    },
+    {
+      "id": "foreignCurrencyCycle",
+      "type": "executeFunction",
+      "functionName": "foreignCurrencyCycle",
+      "name": "Foreign Currency Cycle"
+    },
+    {
+      "id": "percentCycle",
+      "type": "executeFunction",
+      "functionName": "percentCycle",
+      "name": "Percent Cycle"
+    },
+    {
+      "id": "multipleCycle",
+      "type": "executeFunction",
+      "functionName": "multipleCycle",
+      "name": "Multiple Cycle"
+    },
+    {
+      "id": "binaryCycle",
+      "type": "executeFunction",
+      "functionName": "binaryCycle",
+      "name": "Binary Cycle"
+    },
+    {
+      "id": "increaseDecimals",
+      "type": "executeFunction",
+      "functionName": "increaseDecimals",
+      "name": "Increase Decimals"
+    },
+    {
+      "id": "decreaseDecimals",
+      "type": "executeFunction",
+      "functionName": "decreaseDecimals",
+      "name": "Decrease Decimals"
+    },
+    {
+      "id": "blueBlackToggle",
+      "type": "executeFunction",
+      "functionName": "blueBlackToggle",
+      "name": "Blue Black Toggle"
+    },
+    {
+      "id": "fontColorCycle",
+      "type": "executeFunction",
+      "functionName": "fontColorCycle",
+      "name": "Font Color Cycle"
+    },
+    {
+      "id": "fillColorCycle",
+      "type": "executeFunction",
+      "functionName": "fillColorCycle",
+      "name": "Fill Color Cycle"
+    },
+    {
+      "id": "borderColorCycle",
+      "type": "executeFunction",
+      "functionName": "borderColorCycle",
+      "name": "Border Color Cycle"
+    },
+    {
+      "id": "autoColorSelection",
+      "type": "executeFunction",
+      "functionName": "autoColorSelection",
+      "name": "Auto Color Selection"
+    },
+    {
+      "id": "autoColorSheet",
+      "type": "executeFunction",
+      "functionName": "autoColorSheet",
+      "name": "Auto Color Sheet"
+    },
+    {
+      "id": "autoColorWorkbook",
+      "type": "executeFunction",
+      "functionName": "autoColorWorkbook",
+      "name": "Auto Color Workbook"
+    },
+    {
+      "id": "centerCycle",
+      "type": "executeFunction",
+      "functionName": "centerCycle",
+      "name": "Center Cycle"
+    },
+    {
+      "id": "horizontalCycle",
+      "type": "executeFunction",
+      "functionName": "horizontalCycle",
+      "name": "Horizontal Cycle"
+    },
+    {
+      "id": "leftIndentCycle",
+      "type": "executeFunction",
+      "functionName": "leftIndentCycle",
+      "name": "Left Indent Cycle"
+    },
+    {
+      "id": "bottomBorderCycle",
+      "type": "executeFunction",
+      "functionName": "bottomBorderCycle",
+      "name": "Bottom Border Cycle"
+    },
+    {
+      "id": "leftBorderCycle",
+      "type": "executeFunction",
+      "functionName": "leftBorderCycle",
+      "name": "Left Border Cycle"
+    },
+    {
+      "id": "rightBorderCycle",
+      "type": "executeFunction",
+      "functionName": "rightBorderCycle",
+      "name": "Right Border Cycle"
+    },
+    {
+      "id": "outsideBorderCycle",
+      "type": "executeFunction",
+      "functionName": "outsideBorderCycle",
+      "name": "Outside Border Cycle"
+    },
+    {
+      "id": "noBorderCycle",
+      "type": "executeFunction",
+      "functionName": "noBorderCycle",
+      "name": "No Border Cycle"
+    },
+    {
+      "id": "fontSizeCycle",
+      "type": "executeFunction",
+      "functionName": "fontSizeCycle",
+      "name": "Font Size Cycle"
+    },
+    {
+      "id": "increaseFont",
+      "type": "executeFunction",
+      "functionName": "increaseFont",
+      "name": "Increase Font"
+    },
+    {
+      "id": "decreaseFont",
+      "type": "executeFunction",
+      "functionName": "decreaseFont",
+      "name": "Decrease Font"
+    },
+    {
+      "id": "capturePaintbrush",
+      "type": "executeFunction",
+      "functionName": "capturePaintbrush",
+      "name": "Capture Paintbrush"
+    },
+    {
+      "id": "applyPaintbrush",
+      "type": "executeFunction",
+      "functionName": "applyPaintbrush",
+      "name": "Apply Paintbrush"
+    },
+    {
+      "id": "underlineCycle",
+      "type": "executeFunction",
+      "functionName": "underlineCycle",
+      "name": "Underline Cycle"
+    },
+    {
+      "id": "lastCycle",
+      "type": "executeFunction",
+      "functionName": "lastCycle",
+      "name": "Last Cycle"
+    },
+    {
+      "id": "leaderDots",
+      "type": "executeFunction",
+      "functionName": "leaderDots",
+      "name": "Leader Dots"
+    },
+    {
+      "id": "footnoteCycle",
+      "type": "executeFunction",
+      "functionName": "footnoteCycle",
+      "name": "Footnote Cycle"
+    },
+    {
+      "id": "footnoteToggle",
+      "type": "executeFunction",
+      "functionName": "footnoteToggle",
+      "name": "Footnote Toggle"
+    },
+    {
+      "id": "wrapText",
+      "type": "executeFunction",
+      "functionName": "wrapText",
+      "name": "Wrap Text"
+    },
+    {
+      "id": "customCycles",
+      "type": "executeFunction",
+      "functionName": "customCycles",
+      "name": "Custom Cycles"
+    }
   ],
   "shortcuts": [
-    { "id": "shortcutFastFillRight",      "action": "fastFillRight",      "key": { "default": "Ctrl+Shift+R" } },
-    { "id": "shortcutFastFillDown",       "action": "fastFillDown",       "key": { "default": "Ctrl+Shift+D" } },
-    { "id": "shortcutErrorWrap",          "action": "errorWrap",          "key": { "default": "Ctrl+Alt+Shift+V" } },
-
-    { "id": "shortcutPasteInsert",        "action": "pasteInsert",        "key": { "default": "Ctrl+Alt+I" } },
-    { "id": "shortcutPasteDuplicate",     "action": "pasteDuplicate",     "key": { "default": "Ctrl+Alt+D" } },
-    { "id": "shortcutPasteTranspose",     "action": "pasteTranspose",     "key": { "default": "Ctrl+Alt+T" } },
-
-    { "id": "shortcutProPrecedents",       "action": "proPrecedents",       "key": { "default": "Ctrl+Shift+[" } },
-    { "id": "shortcutProDependents",       "action": "proDependents",       "key": { "default": "Ctrl+Shift+]" } },
-    { "id": "shortcutShowAllPrecedents",   "action": "showAllPrecedents",   "key": { "default": "Ctrl+Alt+Shift+[" } },
-    { "id": "shortcutShowAllDependents",   "action": "showAllDependents",   "key": { "default": "Ctrl+Alt+Shift+]" } },
-    { "id": "shortcutClearArrows",         "action": "clearArrows",         "key": { "default": "Ctrl+Alt+Shift+O" } },
-    { "id": "shortcutUnformulas",          "action": "unformulas",          "key": { "default": "Ctrl+Alt+Shift+Q" } },
-
-    { "id": "shortcutZoomIn",             "action": "zoomIn",             "key": { "default": "Ctrl+Alt+Shift+=" } },
-    { "id": "shortcutZoomOut",            "action": "zoomOut",            "key": { "default": "Ctrl+Alt+Shift+-" } },
-    { "id": "shortcutToggleGridlines",    "action": "toggleGridlines",    "key": { "default": "Ctrl+Alt+Shift+G" } },
-    { "id": "shortcutHidePageBreaks",     "action": "hidePageBreaks",     "key": { "default": "Ctrl+Alt+Shift+B" } },
-
-    { "id": "shortcutRowHeightCycle",     "action": "rowHeightCycle",     "key": { "default": "Ctrl+Shift+PageUp" } },
-    { "id": "shortcutColumnWidthCycle",   "action": "columnWidthCycle",   "key": { "default": "Ctrl+Shift+PageDown" } },
-    { "id": "shortcutUngroupRow",         "action": "ungroupRow",         "key": { "default": "Ctrl+Shift+Up" } },
-    { "id": "shortcutUngroupColumn",      "action": "ungroupColumn",      "key": { "default": "Ctrl+Shift+Down" } },
-    { "id": "shortcutExpandAllRows",      "action": "expandAllRows",      "key": { "default": "Ctrl+Shift++" } },
-    { "id": "shortcutCollapseAllRows",    "action": "collapseAllRows",    "key": { "default": "Ctrl+Shift+-" } },
-
-    { "id": "shortcutExportMatchWidth",   "action": "exportMatchWidth",   "key": { "default": "Ctrl+Alt+Shift+Left" } },
-    { "id": "shortcutExportMatchHeight",  "action": "exportMatchHeight",  "key": { "default": "Ctrl+Alt+Shift+Down" } },
-    { "id": "shortcutExportMatchNone",    "action": "exportMatchNone",    "key": { "default": "Ctrl+Alt+Shift+Right" } },
-    { "id": "shortcutExportMatchBoth",    "action": "exportMatchBoth",    "key": { "default": "Ctrl+Alt+Shift+Up" } },
-
-    { "id": "shortcutQuickSave",          "action": "quickSave",          "key": { "default": "Ctrl+Shift+S" } },
-    { "id": "shortcutQuickSaveAll",       "action": "quickSaveAll",       "key": { "default": "Ctrl+Alt+Shift+S" } },
-    { "id": "shortcutQuickSaveAs",        "action": "quickSaveAs",        "key": { "default": "Ctrl+Alt+Shift+F12" } },
-    { "id": "shortcutDeleteCommentsNotes","action": "deleteCommentsNotes","key": { "default": "Ctrl+Alt+Shift+D" } },
-
-    { "id": "shortcutGeneralNumberCycle", "action": "generalNumberCycle", "key": { "default": "Ctrl+Shift+1" } },
-    { "id": "shortcutDateCycle",          "action": "dateCycle",          "key": { "default": "Ctrl+Shift+2" } },
-    { "id": "shortcutLocalCurrencyCycle", "action": "localCurrencyCycle", "key": { "default": "Ctrl+Shift+3" } },
-    { "id": "shortcutForeignCurrencyCycle","action": "foreignCurrencyCycle","key": { "default": "Ctrl+Shift+4" } },
-    { "id": "shortcutPercentCycle",       "action": "percentCycle",       "key": { "default": "Ctrl+Shift+5" } },
-    { "id": "shortcutMultipleCycle",      "action": "multipleCycle",      "key": { "default": "Ctrl+Shift+6" } },
-    { "id": "shortcutBinaryCycle",        "action": "binaryCycle",        "key": { "default": "Ctrl+Shift+7" } },
-    { "id": "shortcutIncreaseDecimals",   "action": "increaseDecimals",   "key": { "default": "Ctrl+Shift+8" } },
-    { "id": "shortcutDecreaseDecimals",   "action": "decreaseDecimals",   "key": { "default": "Ctrl+Shift+9" } },
-
-    { "id": "shortcutBlueBlackToggle",    "action": "blueBlackToggle",    "key": { "default": "Ctrl+Shift+K" } },
-    { "id": "shortcutFontColorCycle",     "action": "fontColorCycle",     "key": { "default": "Ctrl+Shift+X" } },
-    { "id": "shortcutFillColorCycle",     "action": "fillColorCycle",     "key": { "default": "Ctrl+Alt+Shift+X" } },
-    { "id": "shortcutBorderColorCycle",   "action": "borderColorCycle",   "key": { "default": "Ctrl+Alt+Shift+A" } },
-    { "id": "shortcutAutoColorSheet",     "action": "autoColorSheet",     "key": { "default": "Ctrl+Alt+Shift+Y" } },
-    { "id": "shortcutAutoColorWorkbook",  "action": "autoColorWorkbook",  "key": { "default": "Ctrl+Alt+Shift+N" } },
-
-    { "id": "shortcutCenterCycle",        "action": "centerCycle",        "key": { "default": "Ctrl+Shift+C" } },
-    { "id": "shortcutHorizontalCycle",    "action": "horizontalCycle",    "key": { "default": "Ctrl+Shift+H" } },
-    { "id": "shortcutLeftIndentCycle",    "action": "leftIndentCycle",    "key": { "default": "Ctrl+Shift+I" } },
-
-    { "id": "shortcutOutsideBorderCycle", "action": "outsideBorderCycle", "key": { "default": "Ctrl+Alt+Shift+7" } },
-
-    { "id": "shortcutFontSizeCycle",      "action": "fontSizeCycle",      "key": { "default": "Ctrl+Alt+Shift+Z" } },
-    { "id": "shortcutDecreaseFont",       "action": "decreaseFont",       "key": { "default": "Ctrl+Alt+Shift+F" } },
-
-    { "id": "shortcutCapturePaintbrush",  "action": "capturePaintbrush",  "key": { "default": "Ctrl+Alt+Shift+C" } },
-    { "id": "shortcutApplyPaintbrush",    "action": "applyPaintbrush",    "key": { "default": "Ctrl+Alt+Shift+P" } },
-
-    { "id": "shortcutUnderlineCycle",     "action": "underlineCycle",     "key": { "default": "Ctrl+Alt+Shift+U" } },
-    { "id": "shortcutLastCycle",          "action": "lastCycle",          "key": { "default": "Ctrl+Alt+Shift+L" } },
-    { "id": "shortcutFootnoteCycle",      "action": "footnoteCycle",      "key": { "default": "Ctrl+Alt+Shift+J" } },
-    { "id": "shortcutWrapText",           "action": "wrapText",           "key": { "default": "Ctrl+Alt+Shift+W" } }
+    {
+      "id": "shortcutFastFillRight",
+      "action": "fastFillRight",
+      "key": {
+        "default": "Ctrl+Shift+R"
+      }
+    },
+    {
+      "id": "shortcutFastFillDown",
+      "action": "fastFillDown",
+      "key": {
+        "default": "Ctrl+Shift+D"
+      }
+    },
+    {
+      "id": "shortcutErrorWrap",
+      "action": "errorWrap",
+      "key": {
+        "default": "Ctrl+Alt+Shift+V"
+      }
+    },
+    {
+      "id": "shortcutPasteInsert",
+      "action": "pasteInsert",
+      "key": {
+        "default": "Ctrl+Alt+I"
+      }
+    },
+    {
+      "id": "shortcutPasteDuplicate",
+      "action": "pasteDuplicate",
+      "key": {
+        "default": "Ctrl+Alt+D"
+      }
+    },
+    {
+      "id": "shortcutPasteTranspose",
+      "action": "pasteTranspose",
+      "key": {
+        "default": "Ctrl+Alt+T"
+      }
+    },
+    {
+      "id": "shortcutProPrecedents",
+      "action": "proPrecedents",
+      "key": {
+        "default": "Ctrl+Shift+["
+      }
+    },
+    {
+      "id": "shortcutProDependents",
+      "action": "proDependents",
+      "key": {
+        "default": "Ctrl+Shift+]"
+      }
+    },
+    {
+      "id": "shortcutShowAllPrecedents",
+      "action": "showAllPrecedents",
+      "key": {
+        "default": "Ctrl+Alt+Shift+["
+      }
+    },
+    {
+      "id": "shortcutShowAllDependents",
+      "action": "showAllDependents",
+      "key": {
+        "default": "Ctrl+Alt+Shift+]"
+      }
+    },
+    {
+      "id": "shortcutClearArrows",
+      "action": "clearArrows",
+      "key": {
+        "default": "Ctrl+Alt+Shift+O"
+      }
+    },
+    {
+      "id": "shortcutUnformulas",
+      "action": "unformulas",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Q"
+      }
+    },
+    {
+      "id": "shortcutZoomIn",
+      "action": "zoomIn",
+      "key": {
+        "default": "Ctrl+Alt+Shift+="
+      }
+    },
+    {
+      "id": "shortcutZoomOut",
+      "action": "zoomOut",
+      "key": {
+        "default": "Ctrl+Alt+Shift+-"
+      }
+    },
+    {
+      "id": "shortcutToggleGridlines",
+      "action": "toggleGridlines",
+      "key": {
+        "default": "Ctrl+Alt+Shift+G"
+      }
+    },
+    {
+      "id": "shortcutHidePageBreaks",
+      "action": "hidePageBreaks",
+      "key": {
+        "default": "Ctrl+Alt+Shift+B"
+      }
+    },
+    {
+      "id": "shortcutRowHeightCycle",
+      "action": "rowHeightCycle",
+      "key": {
+        "default": "Ctrl+Shift+PageUp"
+      }
+    },
+    {
+      "id": "shortcutColumnWidthCycle",
+      "action": "columnWidthCycle",
+      "key": {
+        "default": "Ctrl+Shift+PageDown"
+      }
+    },
+    {
+      "id": "shortcutUngroupRow",
+      "action": "ungroupRow",
+      "key": {
+        "default": "Ctrl+Shift+Up"
+      }
+    },
+    {
+      "id": "shortcutUngroupColumn",
+      "action": "ungroupColumn",
+      "key": {
+        "default": "Ctrl+Shift+Down"
+      }
+    },
+    {
+      "id": "shortcutExpandAllRows",
+      "action": "expandAllRows",
+      "key": {
+        "default": "Ctrl+Shift++"
+      }
+    },
+    {
+      "id": "shortcutCollapseAllRows",
+      "action": "collapseAllRows",
+      "key": {
+        "default": "Ctrl+Shift+-"
+      }
+    },
+    {
+      "id": "shortcutExportMatchWidth",
+      "action": "exportMatchWidth",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Left"
+      }
+    },
+    {
+      "id": "shortcutExportMatchHeight",
+      "action": "exportMatchHeight",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Down"
+      }
+    },
+    {
+      "id": "shortcutExportMatchNone",
+      "action": "exportMatchNone",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Right"
+      }
+    },
+    {
+      "id": "shortcutExportMatchBoth",
+      "action": "exportMatchBoth",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Up"
+      }
+    },
+    {
+      "id": "shortcutQuickSave",
+      "action": "quickSave",
+      "key": {
+        "default": "Ctrl+Shift+S"
+      }
+    },
+    {
+      "id": "shortcutQuickSaveAll",
+      "action": "quickSaveAll",
+      "key": {
+        "default": "Ctrl+Alt+Shift+S"
+      }
+    },
+    {
+      "id": "shortcutQuickSaveAs",
+      "action": "quickSaveAs",
+      "key": {
+        "default": "Ctrl+Alt+Shift+F12"
+      }
+    },
+    {
+      "id": "shortcutDeleteCommentsNotes",
+      "action": "deleteCommentsNotes",
+      "key": {
+        "default": "Ctrl+Alt+Shift+D"
+      }
+    },
+    {
+      "id": "shortcutGeneralNumberCycle",
+      "action": "generalNumberCycle",
+      "key": {
+        "default": "Ctrl+Shift+1"
+      }
+    },
+    {
+      "id": "shortcutDateCycle",
+      "action": "dateCycle",
+      "key": {
+        "default": "Ctrl+Shift+2"
+      }
+    },
+    {
+      "id": "shortcutLocalCurrencyCycle",
+      "action": "localCurrencyCycle",
+      "key": {
+        "default": "Ctrl+Shift+3"
+      }
+    },
+    {
+      "id": "shortcutForeignCurrencyCycle",
+      "action": "foreignCurrencyCycle",
+      "key": {
+        "default": "Ctrl+Shift+4"
+      }
+    },
+    {
+      "id": "shortcutPercentCycle",
+      "action": "percentCycle",
+      "key": {
+        "default": "Ctrl+Shift+5"
+      }
+    },
+    {
+      "id": "shortcutMultipleCycle",
+      "action": "multipleCycle",
+      "key": {
+        "default": "Ctrl+Shift+6"
+      }
+    },
+    {
+      "id": "shortcutBinaryCycle",
+      "action": "binaryCycle",
+      "key": {
+        "default": "Ctrl+Shift+7"
+      }
+    },
+    {
+      "id": "shortcutIncreaseDecimals",
+      "action": "increaseDecimals",
+      "key": {
+        "default": "Ctrl+Shift+8"
+      }
+    },
+    {
+      "id": "shortcutDecreaseDecimals",
+      "action": "decreaseDecimals",
+      "key": {
+        "default": "Ctrl+Shift+9"
+      }
+    },
+    {
+      "id": "shortcutBlueBlackToggle",
+      "action": "blueBlackToggle",
+      "key": {
+        "default": "Ctrl+Shift+K"
+      }
+    },
+    {
+      "id": "shortcutFontColorCycle",
+      "action": "fontColorCycle",
+      "key": {
+        "default": "Ctrl+Shift+X"
+      }
+    },
+    {
+      "id": "shortcutFillColorCycle",
+      "action": "fillColorCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+X"
+      }
+    },
+    {
+      "id": "shortcutBorderColorCycle",
+      "action": "borderColorCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+A"
+      }
+    },
+    {
+      "id": "shortcutAutoColorSheet",
+      "action": "autoColorSheet",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Y"
+      }
+    },
+    {
+      "id": "shortcutAutoColorWorkbook",
+      "action": "autoColorWorkbook",
+      "key": {
+        "default": "Ctrl+Alt+Shift+N"
+      }
+    },
+    {
+      "id": "shortcutCenterCycle",
+      "action": "centerCycle",
+      "key": {
+        "default": "Ctrl+Shift+C"
+      }
+    },
+    {
+      "id": "shortcutHorizontalCycle",
+      "action": "horizontalCycle",
+      "key": {
+        "default": "Ctrl+Shift+H"
+      }
+    },
+    {
+      "id": "shortcutLeftIndentCycle",
+      "action": "leftIndentCycle",
+      "key": {
+        "default": "Ctrl+Shift+I"
+      }
+    },
+    {
+      "id": "shortcutOutsideBorderCycle",
+      "action": "outsideBorderCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+7"
+      }
+    },
+    {
+      "id": "shortcutFontSizeCycle",
+      "action": "fontSizeCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+Z"
+      }
+    },
+    {
+      "id": "shortcutDecreaseFont",
+      "action": "decreaseFont",
+      "key": {
+        "default": "Ctrl+Alt+Shift+F"
+      }
+    },
+    {
+      "id": "shortcutCapturePaintbrush",
+      "action": "capturePaintbrush",
+      "key": {
+        "default": "Ctrl+Alt+Shift+C"
+      }
+    },
+    {
+      "id": "shortcutApplyPaintbrush",
+      "action": "applyPaintbrush",
+      "key": {
+        "default": "Ctrl+Alt+Shift+P"
+      }
+    },
+    {
+      "id": "shortcutUnderlineCycle",
+      "action": "underlineCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+U"
+      }
+    },
+    {
+      "id": "shortcutLastCycle",
+      "action": "lastCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+L"
+      }
+    },
+    {
+      "id": "shortcutFootnoteCycle",
+      "action": "footnoteCycle",
+      "key": {
+        "default": "Ctrl+Alt+Shift+J"
+      }
+    },
+    {
+      "id": "shortcutWrapText",
+      "action": "wrapText",
+      "key": {
+        "default": "Ctrl+Alt+Shift+W"
+      }
+    }
   ]
 }
