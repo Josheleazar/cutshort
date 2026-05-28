@@ -564,14 +564,14 @@
       "id": "shortcutUngroupRow",
       "action": "ungroupRow",
       "key": {
-        "default": "Ctrl+Shift+Up"
+        "default": "Ctrl+Shift+ArrowUp"
       }
     },
     {
       "id": "shortcutUngroupColumn",
       "action": "ungroupColumn",
       "key": {
-        "default": "Ctrl+Shift+Down"
+        "default": "Ctrl+Shift+ArrowDown"
       }
     },
     {
@@ -592,28 +592,28 @@
       "id": "shortcutExportMatchWidth",
       "action": "exportMatchWidth",
       "key": {
-        "default": "Ctrl+Alt+Shift+Left"
+        "default": "Ctrl+Alt+Shift+ArrowLeft"
       }
     },
     {
       "id": "shortcutExportMatchHeight",
       "action": "exportMatchHeight",
       "key": {
-        "default": "Ctrl+Alt+Shift+Down"
+        "default": "Ctrl+Alt+Shift+ArrowDown"
       }
     },
     {
       "id": "shortcutExportMatchNone",
       "action": "exportMatchNone",
       "key": {
-        "default": "Ctrl+Alt+Shift+Right"
+        "default": "Ctrl+Alt+Shift+ArrowRight"
       }
     },
     {
       "id": "shortcutExportMatchBoth",
       "action": "exportMatchBoth",
       "key": {
-        "default": "Ctrl+Alt+Shift+Up"
+        "default": "Ctrl+Alt+Shift+ArrowUp"
       }
     },
     {
