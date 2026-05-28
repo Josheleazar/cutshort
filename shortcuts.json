@@ -578,7 +578,7 @@
       "id": "shortcutExpandAllRows",
       "action": "expandAllRows",
       "key": {
-        "default": "Ctrl+Shift++"
+        "default": "Ctrl+Shift+Plus"
       }
     },
     {
