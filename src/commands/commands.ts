@@ -21,23 +21,29 @@ import {
 } from "../taskpane/excelActions";
 
 Office.onReady(() => {
-  // Register all keyboard shortcut action handlers.
-  // These map the action IDs defined in shortcuts.json to their JavaScript functions.
-  Office.actions.associate("boldSelection", boldSelection);
-  Office.actions.associate("italicSelection", italicSelection);
-  Office.actions.associate("underlineSelection", underlineSelection);
-  Office.actions.associate("insertTable", insertTable);
-  Office.actions.associate("autoFitColumns", autoFitColumns);
-  Office.actions.associate("clearFormatting", clearFormatting);
-  Office.actions.associate("insertSumFormula", insertSumFormula);
-  Office.actions.associate("applyPercentageFormat", applyPercentageFormat);
-  Office.actions.associate("applyCurrencyFormat", applyCurrencyFormat);
-  Office.actions.associate("toggleWrapText", toggleWrapText);
-  Office.actions.associate("zoomIn", zoomIn);
-  Office.actions.associate("zoomOut", zoomOut);
-  Office.actions.associate("toggleGridlines", toggleGridlines);
-  Office.actions.associate("hidePageBreaks", hidePageBreaks);
-  Office.actions.associate("centerCycle", centerCycle);
-  Office.actions.associate("horizontalCycle", horizontalCycle);
-  Office.actions.associate("leftIndentCycle", leftIndentCycle);
+  try {
+    console.log("[Cutshort] Registering keyboard shortcut handlers...");
+    // Register all keyboard shortcut action handlers.
+    // These map the action IDs defined in shortcuts.json to their JavaScript functions.
+    Office.actions.associate("boldSelection", boldSelection);
+    Office.actions.associate("italicSelection", italicSelection);
+    Office.actions.associate("underlineSelection", underlineSelection);
+    Office.actions.associate("insertTable", insertTable);
+    Office.actions.associate("autoFitColumns", autoFitColumns);
+    Office.actions.associate("clearFormatting", clearFormatting);
+    Office.actions.associate("insertSumFormula", insertSumFormula);
+    Office.actions.associate("applyPercentageFormat", applyPercentageFormat);
+    Office.actions.associate("applyCurrencyFormat", applyCurrencyFormat);
+    Office.actions.associate("toggleWrapText", toggleWrapText);
+    Office.actions.associate("zoomIn", zoomIn);
+    Office.actions.associate("zoomOut", zoomOut);
+    Office.actions.associate("toggleGridlines", toggleGridlines);
+    Office.actions.associate("hidePageBreaks", hidePageBreaks);
+    Office.actions.associate("centerCycle", centerCycle);
+    Office.actions.associate("horizontalCycle", horizontalCycle);
+    Office.actions.associate("leftIndentCycle", leftIndentCycle);
+    console.log("[Cutshort] All keyboard shortcut handlers registered.");
+  } catch (err) {
+    console.error("[Cutshort] Failed to register handlers:", err);
+  }
 });
