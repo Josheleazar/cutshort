@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import {
   makeStyles,
   tokens,
@@ -303,6 +303,17 @@ const CUSTOM_SHORTCUTS: CustomShortcutCategory[] = [
   },
 ];
 
+// ─── Office action ID mapping ──────────────────────────────────────
+// Maps ShortcutManager UI IDs (c-${categoryIndex}-${itemIndex}) to the
+// Office action IDs defined in shortcuts.json. Only actions present in
+// shortcuts.json can be rebound via Office.actions.replaceShortcuts().
+const OFFICE_ACTION_MAP: Record<string, string> = {
+  // Alignment (category 9)
+  "c-9-0": "centerCycle",
+  "c-9-1": "horizontalCycle",
+  "c-9-2": "leftIndentCycle",
+};
+
 // ─── Conflict detection ───────────────────────────────────────────
 function checkConflicts(
   editingId: string,
@@ -490,15 +501,196 @@ function saveCustomShortcuts(map: Record<string, string>): void {
   }
 }
 
+/**
+ * Thin wrapper around Office.actions.replaceShortcuts that handles the
+ * null-to-string cast (the runtime accepts null for "revert to default"
+ * but the TypeScript typings don't yet include it).
+ */
+function replaceShortcuts(shortcuts: Record<string, string | null>): Promise<void> {
+  // Office runtime accepts null values to revert to manifest defaults.
+  // The Office.js typings don't yet include null in the signature.
+  return Office.actions.replaceShortcuts(shortcuts as any);
+}
+
+/**
+ * Sync a single shortcut binding to Office's runtime keyboard engine.
+ * Uses the Office.actions.replaceShortcuts API, which persists
+ * per-user, per-platform. Logs success/failure so the user can verify
+ * the rebinding took effect.
+ */
+function syncToOffice(uiId: string, newKey: string | null): void {
+  const actionId = OFFICE_ACTION_MAP[uiId];
+  if (!actionId) {
+    console.warn("[Cutshort] syncToOffice: no Office actionId mapped for uiId", uiId);
+    return;
+  }
+
+  try {
+    if (typeof Office === "undefined" || !Office.actions?.replaceShortcuts) {
+      console.warn(
+        "[Cutshort] syncToOffice: Office.actions.replaceShortcuts unavailable. " +
+          "Shortcut change saved to localStorage only — not synced to Office runtime."
+      );
+      return;
+    }
+
+    const label = newKey ?? "default";
+    console.log("[Cutshort] syncToOffice: rebinding", actionId, "→", label);
+
+    replaceShortcuts({ [actionId]: newKey })
+      .then(() => {
+        console.log("[Cutshort] syncToOffice: ✓ successfully rebound", actionId, "→", label);
+      })
+      .catch((err: unknown) => {
+        console.warn("[Cutshort] syncToOffice: ✗ FAILED to rebind", actionId, "→", label, "| error:", err);
+      });
+  } catch (err) {
+    console.warn("[Cutshort] syncToOffice: exception:", err);
+  }
+}
+
+/**
+ * Sync all resets to Office - sends null for each action to revert
+ * to the defaults defined in shortcuts.json.
+ */
+function syncResetAllToOffice(uiIds: string[]): void {
+  try {
+    if (typeof Office === "undefined" || !Office.actions?.replaceShortcuts) {
+      console.warn(
+        "[Cutshort] syncResetAllToOffice: Office.actions.replaceShortcuts unavailable. " +
+          "Resets saved to localStorage only — not synced to Office runtime."
+      );
+      return;
+    }
+
+    const shortcuts: Record<string, string | null> = {};
+    for (const uiId of uiIds) {
+      const actionId = OFFICE_ACTION_MAP[uiId];
+      if (actionId) {
+        shortcuts[actionId] = null;
+      }
+    }
+
+    const actionIds = Object.keys(shortcuts);
+    if (actionIds.length > 0) {
+      console.log(
+        "[Cutshort] syncResetAllToOffice: reverting",
+        actionIds.length,
+        "shortcut(s) to defaults:",
+        actionIds.join(", ")
+      );
+
+      replaceShortcuts(shortcuts)
+        .then(() => {
+          console.log(
+            "[Cutshort] syncResetAllToOffice: ✓ successfully reverted",
+            actionIds.length,
+            "shortcut(s)"
+          );
+        })
+        .catch((err: unknown) => {
+          console.warn("[Cutshort] syncResetAllToOffice: ✗ FAILED to revert shortcuts:", err);
+        });
+    }
+  } catch (err) {
+    console.warn("[Cutshort] syncResetAllToOffice: exception:", err);
+  }
+}
+
+/**
+ * Load existing Office shortcut customizations and merge them into
+ * localStorage. Called once on mount so that the UI reflects any
+ * shortcuts the user customized in a previous session (Office
+ * persists these per-user, per-platform).
+ *
+ * Returns the merged overrides object, or an empty object if Office
+ * is unavailable or there are no saved customizations.
+ */
+async function loadOfficeShortcuts(
+  existingOverrides: Record<string, string>
+): Promise<Record<string, string>> {
+  try {
+    if (typeof Office === "undefined" || !Office.actions?.getShortcuts) {
+      return existingOverrides;
+    }
+
+    const officeShortcuts = await Office.actions.getShortcuts();
+    if (!officeShortcuts) {
+      console.log("[Cutshort] loadOfficeShortcuts: no saved Office customizations found");
+      return existingOverrides;
+    }
+
+    // Build reverse mapping: actionId → uiId
+    const reverseMap: Record<string, string> = {};
+    for (const [uiId, actionId] of Object.entries(OFFICE_ACTION_MAP)) {
+      reverseMap[actionId] = uiId;
+    }
+
+    const merged = { ...existingOverrides };
+    let changed = false;
+
+    for (const [actionId, key] of Object.entries(officeShortcuts)) {
+      const uiId = reverseMap[actionId];
+      if (!uiId) continue;
+
+      if (key === null) {
+        // null means Office has reverted to default — remove our override
+        if (uiId in merged) {
+          delete merged[uiId];
+          changed = true;
+        }
+      } else if (merged[uiId] !== key) {
+        // Office has a custom shortcut — adopt it
+        merged[uiId] = key;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      saveCustomShortcuts(merged);
+      console.log(
+        "[Cutshort] loadOfficeShortcuts: ✓ merged",
+        Object.keys(merged).length,
+        "Office customizations into localStorage"
+      );
+    } else {
+      console.log(
+        "[Cutshort] loadOfficeShortcuts: ✓ no new Office customizations (localStorage has",
+        Object.keys(existingOverrides).length,
+        "overrides)"
+      );
+    }
+
+    return merged;
+  } catch (err) {
+    console.warn("[Cutshort] Failed to load Office shortcuts:", err);
+    return existingOverrides;
+  }
+}
+
 const ShortcutManager: React.FC = () => {
   const styles = useStyles();
   const [activeTab, setActiveTab] = useState<"inbuilt" | "custom">("inbuilt");
   const [customOverrides, setCustomOverrides] = useState<Record<string, string>>(loadCustomShortcuts);
+  const [officeLoaded, setOfficeLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [conflictInfo, setConflictInfo] = useState<{ conflicts: ConflictEntry[] } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // On mount, pull existing Office shortcut customizations and merge
+  // with localStorage so the UI reflects the authoritative state.
+  useEffect(() => {
+    let cancelled = false;
+    loadOfficeShortcuts(loadCustomShortcuts()).then((merged) => {
+      if (!cancelled) {
+        setCustomOverrides(merged);
+        setOfficeLoaded(true);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleEdit = (id: string) => {
     setConflictInfo(null);
@@ -511,6 +703,7 @@ const ShortcutManager: React.FC = () => {
       const next = { ...customOverrides, [id]: newKey };
       setCustomOverrides(next);
       saveCustomShortcuts(next);
+      syncToOffice(id, newKey);
       setEditingId(null);
       setConflictInfo(null);
     } else {
@@ -522,6 +715,7 @@ const ShortcutManager: React.FC = () => {
     const next = { ...customOverrides, [id]: newKey };
     setCustomOverrides(next);
     saveCustomShortcuts(next);
+    syncToOffice(id, newKey);
     setEditingId(null);
     setConflictInfo(null);
   };
@@ -536,6 +730,7 @@ const ShortcutManager: React.FC = () => {
     delete next[id];
     setCustomOverrides(next);
     saveCustomShortcuts(next);
+    syncToOffice(id, null);
   };
 
   const handleResetAllClick = () => {
@@ -543,8 +738,10 @@ const ShortcutManager: React.FC = () => {
   };
 
   const handleResetAllConfirm = () => {
+    const overriddenIds = Object.keys(customOverrides);
     setCustomOverrides({});
     saveCustomShortcuts({});
+    syncResetAllToOffice(overriddenIds);
     setEditingId(null);
     setConflictInfo(null);
     setConfirmReset(false);
