@@ -22,7 +22,7 @@ import {
 
 Office.onReady(() => {
   try {
-    console.log("[Cutshort] Registering keyboard shortcut handlers...");
+    console.log("[Cutshort] commands.js registering keyboard shortcut handlers...");
     // Register all keyboard shortcut action handlers.
     // These map the action IDs defined in shortcuts.json to their JavaScript functions.
     Office.actions.associate("boldSelection", boldSelection);
@@ -42,7 +42,7 @@ Office.onReady(() => {
     Office.actions.associate("centerCycle", centerCycle);
     Office.actions.associate("horizontalCycle", horizontalCycle);
     Office.actions.associate("leftIndentCycle", leftIndentCycle);
-    console.log("[Cutshort] All keyboard shortcut handlers registered.");
+    console.log("[Cutshort] commands.js handlers registered.");
   } catch (err) {
     console.error("[Cutshort] Failed to register handlers:", err);
   }
