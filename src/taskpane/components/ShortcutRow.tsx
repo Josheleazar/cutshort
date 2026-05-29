@@ -23,6 +23,8 @@ export interface ShortcutRowProps {
   conflicts?: ConflictEntry[];
   onSaveConfirm?: (newKey: string) => void;
   onReset?: () => void;
+  /** Error message shown inline while editing stays open so the user can retry */
+  validationError?: string;
 }
 
 const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "Tab", "Escape", "Fn", "FnLock"]);
@@ -144,6 +146,33 @@ const useStyles = makeStyles({
       backgroundColor: tokens.colorNeutralBackground3,
     },
   },
+  captureBadgeError: {
+    flexShrink: 0,
+    padding: "1px 7px",
+    marginLeft: "8px",
+    borderRadius: tokens.borderRadiusSmall,
+    backgroundColor: tokens.colorStatusDangerBackground3,
+    color: tokens.colorStatusDangerForeground3,
+    fontSize: tokens.fontSizeBase100,
+    fontFamily: "SF Mono, Monaco, Consolas, monospace",
+    letterSpacing: "0.2px",
+    whiteSpace: "nowrap",
+    lineHeight: tokens.lineHeightBase200,
+    border: `1px solid ${tokens.colorStatusDangerForeground3}`,
+    minWidth: "80px",
+    textAlign: "center",
+  },
+  validationErrorRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    marginLeft: "8px",
+  },
+  validationErrorText: {
+    fontSize: tokens.fontSizeBase100,
+    color: tokens.colorStatusDangerForeground3,
+    whiteSpace: "nowrap",
+  },
   editBtn: {
     minWidth: "24px",
     minHeight: "24px",
@@ -153,7 +182,7 @@ const useStyles = makeStyles({
 });
 
 const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
-  const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset } = props;
+  const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset, validationError } = props;
   const styles = useStyles();
   const [capturedText, setCapturedText] = useState("");
   const captureRef = useRef<HTMLSpanElement>(null);
@@ -212,7 +241,13 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
         {isEditing ? (
           <span
             ref={captureRef}
-            className={conflicts?.length ? styles.captureBadgeConflict : styles.captureBadge}
+            className={
+              validationError
+                ? styles.captureBadgeError
+                : conflicts?.length
+                  ? styles.captureBadgeConflict
+                  : styles.captureBadge
+            }
             tabIndex={0}
             onFocus={() => setCapturedText("…")}
           >
@@ -220,6 +255,11 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
           </span>
         ) : (
           <span className={styles.badge}>{shortcutKey}</span>
+        )}
+        {validationError && isEditing && (
+          <span className={styles.validationErrorRow}>
+            <span className={styles.validationErrorText}>{validationError}</span>
+          </span>
         )}
         {conflicts && conflicts.length > 0 && isEditing && (
           <>

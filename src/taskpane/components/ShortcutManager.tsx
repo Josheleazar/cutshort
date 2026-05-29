@@ -546,18 +546,16 @@ function hasAmbiguousPlusKey(keyCombo: string): boolean {
  * unchanged.
  */
 function normalizeKeyComboForOffice(keyCombo: string): string {
-  // Map of problematic raw symbols → Office-accepted named key values.
-  // These are the values that the manifest shortcuts.json parser accepts
-  // and that the Office keyboard engine can match at runtime.
+  // Map of raw symbols → Office-accepted named key values.
+  // These 3 are confirmed to work with the manifest shortcuts.json
+  // parser.  For replaceShortcuts, they're believed safe (the API
+  // rejects speculative names like Pipe, but may accept these).
+  // DO NOT add unverified values (e.g. BraceLeft, Pipe, Colon) —
+  // replaceShortcuts rejects them with InvalidArgument.
   const SYMBOL_MAP: Record<string, string> = {
     "[": "BracketLeft",
     "]": "BracketRight",
     "=": "Equal",
-    "{": "BraceLeft",
-    "}": "BraceRight",
-    "|": "Pipe",
-    ":": "Colon",
-    ";": "Semicolon",
   };
 
   const parts = keyCombo.split("+");
@@ -784,6 +782,7 @@ const ShortcutManager: React.FC = () => {
   const [officeLoaded, setOfficeLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [conflictInfo, setConflictInfo] = useState<{ conflicts: ConflictEntry[] } | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -803,6 +802,7 @@ const ShortcutManager: React.FC = () => {
 
   const handleEdit = (id: string) => {
     setConflictInfo(null);
+    setValidationError(null);
     setEditingId(id);
   };
 
@@ -810,16 +810,23 @@ const ShortcutManager: React.FC = () => {
     // Reject key combos where the literal "+" is the target key.
     // "+" is Office's delimiter, so "Ctrl++", "Ctrl+Shift++", etc.
     // cause a parser ambiguity that forces an InvalidArgument error.
+    // Show an inline error in the row and keep editing open so the
+    // user can try a different key combo.
     if (hasAmbiguousPlusKey(newKey)) {
       console.warn(
         "[Cutshort] Cannot bind",
         newKey,
         "— the '+' key cannot be used as the target key because '+' is Office's shortcut delimiter. Please choose a different key."
       );
-      setEditingId(null);
+      setValidationError(
+        "The '+' key can't be used as a shortcut target — please try a different key"
+      );
       setConflictInfo(null);
       return;
     }
+
+    // Clear any previous validation error on retry
+    setValidationError(null);
 
     // Normalize raw symbols → Office-compatible named values BEFORE
     // saving to localStorage so both stores stay in sync.  (Office's
@@ -853,6 +860,7 @@ const ShortcutManager: React.FC = () => {
   const handleCancel = () => {
     setEditingId(null);
     setConflictInfo(null);
+    setValidationError(null);
   };
 
   const handleReset = (id: string) => {
@@ -1040,6 +1048,7 @@ const ShortcutManager: React.FC = () => {
                         conflicts={editingId === id && conflictInfo ? conflictInfo.conflicts : undefined}
                         onSaveConfirm={(newKey) => handleSaveConfirm(id, newKey)}
                         onReset={isOverridden ? () => handleReset(id) : undefined}
+                        validationError={editingId === id && validationError ? validationError : undefined}
                       />
                     );
                   })}
