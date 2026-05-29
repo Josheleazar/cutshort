@@ -314,6 +314,17 @@ const OFFICE_ACTION_MAP: Record<string, string> = {
   "c-9-2": "leftIndentCycle",
 };
 
+// ─── Default key bindings from shortcuts.json ─────────────────────
+// Maps Office action IDs to their default key combinations as defined
+// in shortcuts.json. Used when resetting a shortcut: Office.actions
+// .replaceShortcuts() does not accept null for reverting; instead we
+// must explicitly pass the original default key.
+const DEFAULT_SHORTCUT_MAP: Record<string, string> = {
+  centerCycle: "Ctrl+Shift+C",
+  horizontalCycle: "Ctrl+Shift+H",
+  leftIndentCycle: "Ctrl+Shift+I",
+};
+
 // ─── Conflict detection ───────────────────────────────────────────
 function checkConflicts(
   editingId: string,
@@ -507,9 +518,71 @@ function saveCustomShortcuts(map: Record<string, string>): void {
  * but the TypeScript typings don't yet include it).
  */
 function replaceShortcuts(shortcuts: Record<string, string | null>): Promise<void> {
-  // Office runtime accepts null values to revert to manifest defaults.
-  // The Office.js typings don't yet include null in the signature.
+  // Office runtime DOES NOT accept null — passing null causes
+  // "Cannot read properties of undefined (reading 'modifiers')".
+  // Use the explicit default key from DEFAULT_SHORTCUT_MAP instead.
+  // The `| null` in the type is kept for flexibility with getShortcuts()
+  // return values.
   return Office.actions.replaceShortcuts(shortcuts as any);
+}
+
+/**
+ * Detect whether a key-combination string uses the literal "+" key,
+ * which causes parsing ambiguity because "+" is Office's delimiter.
+ * Examples: "Ctrl++", "Ctrl+Shift++", "Ctrl+Shift+Alt++"
+ */
+function hasAmbiguousPlusKey(keyCombo: string): boolean {
+  // Must end with "++" AND contain at least one additional "+" before
+  // that to be a true ambiguous case (not just "++" alone).
+  return keyCombo.endsWith("++") && keyCombo.lastIndexOf("+") !== keyCombo.indexOf("+");
+}
+
+/**
+ * Normalize a key-combination string so that single-character symbols
+ * that conflict with Office's key-name syntax are replaced with their
+ * W3C/Office-compatible named equivalents. (The Office keyboard engine
+ * may not recognise raw symbol characters like "[", "]", "=" as valid
+ * key names.)  Alphanumeric keys and well-known named keys pass through
+ * unchanged.
+ */
+function normalizeKeyComboForOffice(keyCombo: string): string {
+  // Map of problematic raw symbols → Office-accepted named key values.
+  // These are the values that the manifest shortcuts.json parser accepts
+  // and that the Office keyboard engine can match at runtime.
+  const SYMBOL_MAP: Record<string, string> = {
+    "[": "BracketLeft",
+    "]": "BracketRight",
+    "=": "Equal",
+    "{": "BraceLeft",
+    "}": "BraceRight",
+    "|": "Pipe",
+    ":": "Colon",
+    ";": "Semicolon",
+  };
+
+  const parts = keyCombo.split("+");
+  if (parts.length === 0) return keyCombo;
+
+  const lastIdx = parts.length - 1;
+  const mainKey = parts[lastIdx];
+
+  // Only normalize single-character non-alphanumeric symbols (preserve
+  // multi-char named keys like "PgUp", "Space", "BracketLeft", etc.)
+  if (mainKey.length === 1 && /[^A-Za-z0-9]/.test(mainKey)) {
+    const normalized = SYMBOL_MAP[mainKey];
+    if (normalized) {
+      parts[lastIdx] = normalized;
+      console.log(
+        "[Cutshort] normalizeKeyComboForOffice: mapped raw symbol",
+        `"${mainKey}"`,
+        "→",
+        normalized
+      );
+      return parts.join("+");
+    }
+  }
+
+  return keyCombo;
 }
 
 /**
@@ -517,6 +590,9 @@ function replaceShortcuts(shortcuts: Record<string, string | null>): Promise<voi
  * Uses the Office.actions.replaceShortcuts API, which persists
  * per-user, per-platform. Logs success/failure so the user can verify
  * the rebinding took effect.
+ *
+ * Passing `null` for newKey will revert to the default key defined in
+ * DEFAULT_SHORTCUT_MAP (the API does not accept null).
  */
 function syncToOffice(uiId: string, newKey: string | null): void {
   const actionId = OFFICE_ACTION_MAP[uiId];
@@ -534,10 +610,40 @@ function syncToOffice(uiId: string, newKey: string | null): void {
       return;
     }
 
-    const label = newKey ?? "default";
+    // Resolve null → default key (Office.actions.replaceShortcuts does
+    // NOT accept null; it crashes with "Cannot read properties of
+    // undefined (reading 'modifiers')").
+    let resolvedKey = newKey;
+    if (resolvedKey === null) {
+      resolvedKey = DEFAULT_SHORTCUT_MAP[actionId];
+      if (!resolvedKey) {
+        console.warn(
+          "[Cutshort] syncToOffice: no default key known for", actionId,
+          "— cannot reset. Add it to DEFAULT_SHORTCUT_MAP."
+        );
+        return;
+      }
+    }
+
+    // Reject key combos that use the literal "+" key, which causes
+    // parser ambiguity ("+" is Office's delimiter).
+    if (hasAmbiguousPlusKey(resolvedKey)) {
+      console.warn(
+        "[Cutshort] syncToOffice: refusing to bind",
+        actionId,
+        "→",
+        resolvedKey,
+        "— the '+' key cannot be used because '+' is Office's shortcut delimiter. " +
+          "Please choose a different key."
+      );
+      return;
+    }
+
+    const label = resolvedKey === newKey ? resolvedKey : `${resolvedKey} (default)`;
+
     console.log("[Cutshort] syncToOffice: rebinding", actionId, "→", label);
 
-    replaceShortcuts({ [actionId]: newKey })
+    replaceShortcuts({ [actionId]: resolvedKey })
       .then(() => {
         console.log("[Cutshort] syncToOffice: ✓ successfully rebound", actionId, "→", label);
       })
@@ -550,8 +656,11 @@ function syncToOffice(uiId: string, newKey: string | null): void {
 }
 
 /**
- * Sync all resets to Office - sends null for each action to revert
- * to the defaults defined in shortcuts.json.
+ * Revert all customised shortcuts to their manifest defaults.
+ * Uses the explicit default keys from DEFAULT_SHORTCUT_MAP because
+ * Office.actions.replaceShortcuts() does NOT accept null (attempting
+ * to pass null triggers a "Cannot read properties of undefined"
+ * error inside Office's key-parsing internals).
  */
 function syncResetAllToOffice(uiIds: string[]): void {
   try {
@@ -563,11 +672,11 @@ function syncResetAllToOffice(uiIds: string[]): void {
       return;
     }
 
-    const shortcuts: Record<string, string | null> = {};
+    const shortcuts: Record<string, string> = {};
     for (const uiId of uiIds) {
       const actionId = OFFICE_ACTION_MAP[uiId];
-      if (actionId) {
-        shortcuts[actionId] = null;
+      if (actionId && DEFAULT_SHORTCUT_MAP[actionId]) {
+        shortcuts[actionId] = DEFAULT_SHORTCUT_MAP[actionId];
       }
     }
 
@@ -580,7 +689,7 @@ function syncResetAllToOffice(uiIds: string[]): void {
         actionIds.join(", ")
       );
 
-      replaceShortcuts(shortcuts)
+      replaceShortcuts(shortcuts as any)
         .then(() => {
           console.log(
             "[Cutshort] syncResetAllToOffice: ✓ successfully reverted",
@@ -698,12 +807,31 @@ const ShortcutManager: React.FC = () => {
   };
 
   const handleSave = (id: string, newKey: string) => {
-    const conflicts = checkConflicts(id, newKey, customOverrides, INBUILT_LOOKUP.keys);
+    // Reject key combos where the literal "+" is the target key.
+    // "+" is Office's delimiter, so "Ctrl++", "Ctrl+Shift++", etc.
+    // cause a parser ambiguity that forces an InvalidArgument error.
+    if (hasAmbiguousPlusKey(newKey)) {
+      console.warn(
+        "[Cutshort] Cannot bind",
+        newKey,
+        "— the '+' key cannot be used as the target key because '+' is Office's shortcut delimiter. Please choose a different key."
+      );
+      setEditingId(null);
+      setConflictInfo(null);
+      return;
+    }
+
+    // Normalize raw symbols → Office-compatible named values BEFORE
+    // saving to localStorage so both stores stay in sync.  (Office's
+    // keyboard engine may not recognise raw symbols like "{", "|", ":")
+    const normalizedKey = normalizeKeyComboForOffice(newKey);
+
+    const conflicts = checkConflicts(id, normalizedKey, customOverrides, INBUILT_LOOKUP.keys);
     if (conflicts.length === 0) {
-      const next = { ...customOverrides, [id]: newKey };
+      const next = { ...customOverrides, [id]: normalizedKey };
       setCustomOverrides(next);
       saveCustomShortcuts(next);
-      syncToOffice(id, newKey);
+      syncToOffice(id, normalizedKey);
       setEditingId(null);
       setConflictInfo(null);
     } else {
@@ -712,10 +840,12 @@ const ShortcutManager: React.FC = () => {
   };
 
   const handleSaveConfirm = (id: string, newKey: string) => {
-    const next = { ...customOverrides, [id]: newKey };
+    // Normalize before saving (same rationale as handleSave)
+    const normalizedKey = normalizeKeyComboForOffice(newKey);
+    const next = { ...customOverrides, [id]: normalizedKey };
     setCustomOverrides(next);
     saveCustomShortcuts(next);
-    syncToOffice(id, newKey);
+    syncToOffice(id, normalizedKey);
     setEditingId(null);
     setConflictInfo(null);
   };
