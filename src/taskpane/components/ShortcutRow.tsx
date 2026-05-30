@@ -32,24 +32,23 @@ const MODIFIER_KEYS = new Set([
 ]);
 
 /**
- * Convert a W3C UI Events code value (physical key identity) to an
- * Office-compatible key name.  Using e.code instead of e.key ensures
- * symbol keys ({, }, |, :, ?, etc.) map to their base physical key
- * (BracketLeft, BracketRight, Backslash, Semicolon, Slash) regardless
- * of Shift state or keyboard layout.
+ * Convert an e.key value (character from the pressed key) to an
+ * Office-compatible key name.  Using e.key ensures symbol keys like
+ * ], [, \\, ;, ', ,, ., /, -, = are sent as their raw characters
+ * ("}", "[", "\\", etc.) which Office.actions.replaceShortcuts()
+ * accepts — unlike W3C code names like "BracketRight" which the
+ * runtime API rejects.
+ *
+ * Important: Shift-variant symbols like {, }, |, :, ? are captured
+ * as their characters but the keyboard engine can't match them
+ * because they share a physical key with their base symbol.
  */
-function normalizeCode(code: string): string {
-  // Strip "Key" prefix: KeyA → A, KeyZ → Z
-  if (code.startsWith("Key") && code.length === 4) {
-    return code[3];
-  }
-  // Strip "Digit" prefix: Digit0 → 0, Digit9 → 9
-  if (code.startsWith("Digit") && code.length === 6) {
-    return code[5];
-  }
-  // All other code values (BracketLeft, Slash, Semicolon, ArrowUp,
-  // PageUp, Enter, Space, F1-F12, etc.) pass through as-is.
-  return code;
+function normalizeKey(key: string): string {
+  if (key === " ") return "Space";
+  // Uppercase single characters (turns "a" into "A" but leaves "[" unchanged)
+  if (key.length === 1) return key.toUpperCase();
+  // Multi-character keys pass through (ArrowUp, Delete, PageUp, F5, etc.)
+  return key;
 }
 
 /**
@@ -193,11 +192,11 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (e.code === "Escape") {
+      if (e.key === "Escape") {
         onCancel?.();
         return;
       }
-      if (e.code === "Tab" || e.code === "Enter") return;
+      if (e.key === "Tab" || e.key === "Enter") return;
 
       const mods: string[] = [];
       if (e.ctrlKey) mods.push("Ctrl");
@@ -205,7 +204,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       if (e.altKey) mods.push("Alt");
       if (e.metaKey) mods.push("Win");
 
-      const mainKey = normalizeCode(e.code);
+      const mainKey = normalizeKey(e.key);
 
       if (MODIFIER_KEYS.has(e.code)) {
         setCapturedText(mods.length ? mods.join("+") + "+…" : "…");
