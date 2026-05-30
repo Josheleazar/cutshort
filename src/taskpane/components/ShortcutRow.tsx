@@ -23,29 +23,33 @@ export interface ShortcutRowProps {
   conflicts?: ConflictEntry[];
   onSaveConfirm?: (newKey: string) => void;
   onReset?: () => void;
-  /** Error message shown inline while editing stays open so the user can retry */
-  validationError?: string;
 }
 
-const MODIFIER_KEYS = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "Tab", "Escape", "Fn", "FnLock"]);
+const MODIFIER_KEYS = new Set([
+  "ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight",
+  "AltLeft", "AltRight", "MetaLeft", "MetaRight",
+  "CapsLock", "Tab", "Escape", "Fn", "FnLock",
+]);
 
-function normalizeKey(key: string): string {
-  const map: Record<string, string> = {
-    " ": "Space",
-    ArrowUp: "\u2191",
-    ArrowDown: "\u2193",
-    ArrowLeft: "\u2190",
-    ArrowRight: "\u2192",
-    Enter: "Enter",
-    Backspace: "Backspace",
-    Delete: "Del",
-    Insert: "Ins",
-    PageUp: "PgUp",
-    PageDown: "PgDn",
-    Home: "Home",
-    End: "End",
-  };
-  return map[key] ?? (key.length === 1 ? key.toUpperCase() : key);
+/**
+ * Convert a W3C UI Events code value (physical key identity) to an
+ * Office-compatible key name.  Using e.code instead of e.key ensures
+ * symbol keys ({, }, |, :, ?, etc.) map to their base physical key
+ * (BracketLeft, BracketRight, Backslash, Semicolon, Slash) regardless
+ * of Shift state or keyboard layout.
+ */
+function normalizeCode(code: string): string {
+  // Strip "Key" prefix: KeyA → A, KeyZ → Z
+  if (code.startsWith("Key") && code.length === 4) {
+    return code[3];
+  }
+  // Strip "Digit" prefix: Digit0 → 0, Digit9 → 9
+  if (code.startsWith("Digit") && code.length === 6) {
+    return code[5];
+  }
+  // All other code values (BracketLeft, Slash, Semicolon, ArrowUp,
+  // PageUp, Enter, Space, F1-F12, etc.) pass through as-is.
+  return code;
 }
 
 const useStyles = makeStyles({
@@ -146,33 +150,6 @@ const useStyles = makeStyles({
       backgroundColor: tokens.colorNeutralBackground3,
     },
   },
-  captureBadgeError: {
-    flexShrink: 0,
-    padding: "1px 7px",
-    marginLeft: "8px",
-    borderRadius: tokens.borderRadiusSmall,
-    backgroundColor: tokens.colorStatusDangerBackground3,
-    color: tokens.colorStatusDangerForeground3,
-    fontSize: tokens.fontSizeBase100,
-    fontFamily: "SF Mono, Monaco, Consolas, monospace",
-    letterSpacing: "0.2px",
-    whiteSpace: "nowrap",
-    lineHeight: tokens.lineHeightBase200,
-    border: `1px solid ${tokens.colorStatusDangerForeground3}`,
-    minWidth: "80px",
-    textAlign: "center",
-  },
-  validationErrorRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    marginLeft: "8px",
-  },
-  validationErrorText: {
-    fontSize: tokens.fontSizeBase100,
-    color: tokens.colorStatusDangerForeground3,
-    whiteSpace: "nowrap",
-  },
   editBtn: {
     minWidth: "24px",
     minHeight: "24px",
@@ -182,7 +159,7 @@ const useStyles = makeStyles({
 });
 
 const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
-  const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset, validationError } = props;
+  const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset } = props;
   const styles = useStyles();
   const [capturedText, setCapturedText] = useState("");
   const captureRef = useRef<HTMLSpanElement>(null);
@@ -195,11 +172,11 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (e.key === "Escape") {
+      if (e.code === "Escape") {
         onCancel?.();
         return;
       }
-      if (e.key === "Tab" || e.key === "Enter") return;
+      if (e.code === "Tab" || e.code === "Enter") return;
 
       const mods: string[] = [];
       if (e.ctrlKey) mods.push("Ctrl");
@@ -207,9 +184,9 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       if (e.altKey) mods.push("Alt");
       if (e.metaKey) mods.push("Win");
 
-      const mainKey = normalizeKey(e.key);
+      const mainKey = normalizeCode(e.code);
 
-      if (MODIFIER_KEYS.has(e.key)) {
+      if (MODIFIER_KEYS.has(e.code)) {
         setCapturedText(mods.length ? mods.join("+") + "+…" : "…");
         return;
       }
@@ -242,11 +219,9 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
           <span
             ref={captureRef}
             className={
-              validationError
-                ? styles.captureBadgeError
-                : conflicts?.length
-                  ? styles.captureBadgeConflict
-                  : styles.captureBadge
+              conflicts?.length
+                ? styles.captureBadgeConflict
+                : styles.captureBadge
             }
             tabIndex={0}
             onFocus={() => setCapturedText("…")}
@@ -255,11 +230,6 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
           </span>
         ) : (
           <span className={styles.badge}>{shortcutKey}</span>
-        )}
-        {validationError && isEditing && (
-          <span className={styles.validationErrorRow}>
-            <span className={styles.validationErrorText}>{validationError}</span>
-          </span>
         )}
         {conflicts && conflicts.length > 0 && isEditing && (
           <>

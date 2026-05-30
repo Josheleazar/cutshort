@@ -538,52 +538,6 @@ function hasAmbiguousPlusKey(keyCombo: string): boolean {
 }
 
 /**
- * Normalize a key-combination string so that single-character symbols
- * that conflict with Office's key-name syntax are replaced with their
- * W3C/Office-compatible named equivalents. (The Office keyboard engine
- * may not recognise raw symbol characters like "[", "]", "=" as valid
- * key names.)  Alphanumeric keys and well-known named keys pass through
- * unchanged.
- */
-function normalizeKeyComboForOffice(keyCombo: string): string {
-  // Map of raw symbols → Office-accepted named key values.
-  // These 3 are confirmed to work with the manifest shortcuts.json
-  // parser.  For replaceShortcuts, they're believed safe (the API
-  // rejects speculative names like Pipe, but may accept these).
-  // DO NOT add unverified values (e.g. BraceLeft, Pipe, Colon) —
-  // replaceShortcuts rejects them with InvalidArgument.
-  const SYMBOL_MAP: Record<string, string> = {
-    "[": "BracketLeft",
-    "]": "BracketRight",
-    "=": "Equal",
-  };
-
-  const parts = keyCombo.split("+");
-  if (parts.length === 0) return keyCombo;
-
-  const lastIdx = parts.length - 1;
-  const mainKey = parts[lastIdx];
-
-  // Only normalize single-character non-alphanumeric symbols (preserve
-  // multi-char named keys like "PgUp", "Space", "BracketLeft", etc.)
-  if (mainKey.length === 1 && /[^A-Za-z0-9]/.test(mainKey)) {
-    const normalized = SYMBOL_MAP[mainKey];
-    if (normalized) {
-      parts[lastIdx] = normalized;
-      console.log(
-        "[Cutshort] normalizeKeyComboForOffice: mapped raw symbol",
-        `"${mainKey}"`,
-        "→",
-        normalized
-      );
-      return parts.join("+");
-    }
-  }
-
-  return keyCombo;
-}
-
-/**
  * Sync a single shortcut binding to Office's runtime keyboard engine.
  * Uses the Office.actions.replaceShortcuts API, which persists
  * per-user, per-platform. Logs success/failure so the user can verify
@@ -782,7 +736,6 @@ const ShortcutManager: React.FC = () => {
   const [officeLoaded, setOfficeLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [conflictInfo, setConflictInfo] = useState<{ conflicts: ConflictEntry[] } | null>(null);
-  const [validationError, setValidationError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -802,43 +755,16 @@ const ShortcutManager: React.FC = () => {
 
   const handleEdit = (id: string) => {
     setConflictInfo(null);
-    setValidationError(null);
     setEditingId(id);
   };
 
   const handleSave = (id: string, newKey: string) => {
-    // Reject key combos where the literal "+" is the target key.
-    // "+" is Office's delimiter, so "Ctrl++", "Ctrl+Shift++", etc.
-    // cause a parser ambiguity that forces an InvalidArgument error.
-    // Show an inline error in the row and keep editing open so the
-    // user can try a different key combo.
-    if (hasAmbiguousPlusKey(newKey)) {
-      console.warn(
-        "[Cutshort] Cannot bind",
-        newKey,
-        "— the '+' key cannot be used as the target key because '+' is Office's shortcut delimiter. Please choose a different key."
-      );
-      setValidationError(
-        "The '+' key can't be used as a shortcut target — please try a different key"
-      );
-      setConflictInfo(null);
-      return;
-    }
-
-    // Clear any previous validation error on retry
-    setValidationError(null);
-
-    // Normalize raw symbols → Office-compatible named values BEFORE
-    // saving to localStorage so both stores stay in sync.  (Office's
-    // keyboard engine may not recognise raw symbols like "{", "|", ":")
-    const normalizedKey = normalizeKeyComboForOffice(newKey);
-
-    const conflicts = checkConflicts(id, normalizedKey, customOverrides, INBUILT_LOOKUP.keys);
+    const conflicts = checkConflicts(id, newKey, customOverrides, INBUILT_LOOKUP.keys);
     if (conflicts.length === 0) {
-      const next = { ...customOverrides, [id]: normalizedKey };
+      const next = { ...customOverrides, [id]: newKey };
       setCustomOverrides(next);
       saveCustomShortcuts(next);
-      syncToOffice(id, normalizedKey);
+      syncToOffice(id, newKey);
       setEditingId(null);
       setConflictInfo(null);
     } else {
@@ -847,12 +773,10 @@ const ShortcutManager: React.FC = () => {
   };
 
   const handleSaveConfirm = (id: string, newKey: string) => {
-    // Normalize before saving (same rationale as handleSave)
-    const normalizedKey = normalizeKeyComboForOffice(newKey);
-    const next = { ...customOverrides, [id]: normalizedKey };
+    const next = { ...customOverrides, [id]: newKey };
     setCustomOverrides(next);
     saveCustomShortcuts(next);
-    syncToOffice(id, normalizedKey);
+    syncToOffice(id, newKey);
     setEditingId(null);
     setConflictInfo(null);
   };
@@ -860,7 +784,6 @@ const ShortcutManager: React.FC = () => {
   const handleCancel = () => {
     setEditingId(null);
     setConflictInfo(null);
-    setValidationError(null);
   };
 
   const handleReset = (id: string) => {
@@ -1048,7 +971,6 @@ const ShortcutManager: React.FC = () => {
                         conflicts={editingId === id && conflictInfo ? conflictInfo.conflicts : undefined}
                         onSaveConfirm={(newKey) => handleSaveConfirm(id, newKey)}
                         onReset={isOverridden ? () => handleReset(id) : undefined}
-                        validationError={editingId === id && validationError ? validationError : undefined}
                       />
                     );
                   })}
