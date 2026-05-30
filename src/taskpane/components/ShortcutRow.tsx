@@ -32,43 +32,24 @@ const MODIFIER_KEYS = new Set([
 ]);
 
 /**
- * Convert an e.key value (character from the pressed key) to an
- * Office-compatible key name.  Using e.key ensures symbol keys like
- * ], [, \\, ;, ', ,, ., /, -, = are sent as their raw characters
- * ("}", "[", "\\", etc.) which Office.actions.replaceShortcuts()
- * accepts — unlike W3C code names like "BracketRight" which the
- * runtime API rejects.
- *
- * Important: Shift-variant symbols like {, }, |, :, ? are captured
- * as their characters but the keyboard engine can't match them
- * because they share a physical key with their base symbol.
+ * Convert a W3C UI Events code value (physical key identity) to an
+ * Office-compatible key name.  Using e.code instead of e.key ensures
+ * symbol keys ({, }, |, :, ?, etc.) map to their base physical key
+ * (BracketLeft, BracketRight, Backslash, Semicolon, Slash) regardless
+ * of Shift state or keyboard layout.
  */
-function normalizeKey(key: string): string {
-  if (key === " ") return "Space";
-  // Uppercase single characters (turns "a" into "A" but leaves "[" unchanged)
-  if (key.length === 1) return key.toUpperCase();
-  // Multi-character keys pass through (ArrowUp, Delete, PageUp, F5, etc.)
-  return key;
-}
-
-/**
- * Map a normalized key name to a compact display version for the badge.
- * Only affects what the user sees — the value sent to Office registration
- * is unchanged (see normalizeCode).
- */
-const DISPLAY_MAP: Record<string, string> = {
-  ArrowUp: "↑",
-  ArrowDown: "↓",
-  ArrowLeft: "←",
-  ArrowRight: "→",
-  Delete: "Del",
-  Insert: "Ins",
-  PageUp: "PgUp",
-  PageDown: "PgDn",
-};
-
-function toDisplayKey(key: string): string {
-  return DISPLAY_MAP[key] ?? key;
+function normalizeCode(code: string): string {
+  // Strip "Key" prefix: KeyA → A, KeyZ → Z
+  if (code.startsWith("Key") && code.length === 4) {
+    return code[3];
+  }
+  // Strip "Digit" prefix: Digit0 → 0, Digit9 → 9
+  if (code.startsWith("Digit") && code.length === 6) {
+    return code[5];
+  }
+  // All other code values (BracketLeft, Slash, Semicolon, ArrowUp,
+  // PageUp, Enter, Space, F1-F12, etc.) pass through as-is.
+  return code;
 }
 
 const useStyles = makeStyles({
@@ -181,7 +162,6 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
   const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset } = props;
   const styles = useStyles();
   const [capturedText, setCapturedText] = useState("");
-  const rawComboRef = useRef<string>("");
   const captureRef = useRef<HTMLSpanElement>(null);
 
   const handleKeyDown = useCallback(
@@ -192,11 +172,11 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (e.key === "Escape") {
+      if (e.code === "Escape") {
         onCancel?.();
         return;
       }
-      if (e.key === "Tab" || e.key === "Enter") return;
+      if (e.code === "Tab" || e.code === "Enter") return;
 
       const mods: string[] = [];
       if (e.ctrlKey) mods.push("Ctrl");
@@ -204,7 +184,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       if (e.altKey) mods.push("Alt");
       if (e.metaKey) mods.push("Win");
 
-      const mainKey = normalizeKey(e.key);
+      const mainKey = normalizeCode(e.code);
 
       if (MODIFIER_KEYS.has(e.code)) {
         setCapturedText(mods.length ? mods.join("+") + "+…" : "…");
@@ -214,9 +194,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       if (mods.length === 0) return;
 
       const combo = [...mods, mainKey].join("+");
-      const displayCombo = [...mods, toDisplayKey(mainKey)].join("+");
-      rawComboRef.current = combo;
-      setCapturedText(displayCombo);
+      setCapturedText(combo);
       onSave?.(combo);
     },
     [isEditing, onSave]
@@ -258,7 +236,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
             <span className={styles.conflictText}>
               Conflicts with {conflicts.map(c => c.name + " (" + c.source + ")").join(", ")}
             </span>
-            <button className={styles.conflictBtn} onClick={() => onSaveConfirm?.(rawComboRef.current)}>
+            <button className={styles.conflictBtn} onClick={() => onSaveConfirm?.(capturedText)}>
               Save
             </button>
             <button className={styles.conflictBtn} onClick={onCancel}>
