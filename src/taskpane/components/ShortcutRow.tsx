@@ -52,6 +52,26 @@ function normalizeCode(code: string): string {
   return code;
 }
 
+/**
+ * Map a normalized key name to a compact display version for the badge.
+ * Only affects what the user sees — the value sent to Office registration
+ * is unchanged (see normalizeCode).
+ */
+const DISPLAY_MAP: Record<string, string> = {
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+  Delete: "Del",
+  Insert: "Ins",
+  PageUp: "PgUp",
+  PageDown: "PgDn",
+};
+
+function toDisplayKey(key: string): string {
+  return DISPLAY_MAP[key] ?? key;
+}
+
 const useStyles = makeStyles({
   row: {
     display: "flex",
@@ -162,6 +182,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
   const { action, shortcutKey, onEdit, isEditing, onSave, onCancel, conflicts, onSaveConfirm, onReset } = props;
   const styles = useStyles();
   const [capturedText, setCapturedText] = useState("");
+  const rawComboRef = useRef<string>("");
   const captureRef = useRef<HTMLSpanElement>(null);
 
   const handleKeyDown = useCallback(
@@ -194,7 +215,9 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
       if (mods.length === 0) return;
 
       const combo = [...mods, mainKey].join("+");
-      setCapturedText(combo);
+      const displayCombo = [...mods, toDisplayKey(mainKey)].join("+");
+      rawComboRef.current = combo;
+      setCapturedText(displayCombo);
       onSave?.(combo);
     },
     [isEditing, onSave]
@@ -236,7 +259,7 @@ const ShortcutRow: React.FC<ShortcutRowProps> = (props: ShortcutRowProps) => {
             <span className={styles.conflictText}>
               Conflicts with {conflicts.map(c => c.name + " (" + c.source + ")").join(", ")}
             </span>
-            <button className={styles.conflictBtn} onClick={() => onSaveConfirm?.(capturedText)}>
+            <button className={styles.conflictBtn} onClick={() => onSaveConfirm?.(rawComboRef.current)}>
               Save
             </button>
             <button className={styles.conflictBtn} onClick={onCancel}>
